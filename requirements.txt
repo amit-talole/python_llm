@@ -53,3 +53,10 @@ langchain_experimental
 ddgs
 requests
 
+# AI Second Brain (FastAPI app)
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+langchain-text-splitters
+

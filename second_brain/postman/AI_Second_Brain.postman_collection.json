@@ -1,0 +1,395 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-second-brain",
+    "name": "AI Second Brain",
+    "description": "Personal memory assistant APIs — FastAPI + LangChain + ChromaDB + RAG orchestrator.\n\nSwagger UI: {{baseUrl}}/docs\nOpenAPI JSON: {{baseUrl}}/openapi.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "session_id",
+      "value": "demo-session-1"
+    },
+    {
+      "key": "memory_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body has status ok', function () {",
+                  "  var json = pm.response.json();",
+                  "  pm.expect(json.status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Liveness check"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Chat - Personal Memory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.session_id) {",
+                  "  pm.collectionVariables.set('session_id', json.session_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Find my old Python notes\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Intent: personal_memory — RAG over Chroma"
+          }
+        },
+        {
+          "name": "Chat - Web Search (live score)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is today India vs SA match score?\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Intent: web_search — DuckDuckGo live results"
+          }
+        },
+        {
+          "name": "Chat - Ingest (remember this)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Remember this: use clean architecture for Second Brain\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Intent: ingest — save content into memory"
+          }
+        },
+        {
+          "name": "Chat - Hindi personal memory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Kal main kya search kiya?\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Hindi personal memory query"
+          }
+        },
+        {
+          "name": "Chat - 22K Gold rate Mumbai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"22 karat gold rate today mumbai\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Specific 22K gold rate"
+          }
+        },
+        {
+          "name": "Chat - Maggi 25g price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"maggie 25 gram packet price\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Chat - Milk rate today",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"milk rate today mumbai\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Chat - Banana price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"banana price today mumbai\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Chat - iPhone 17 clarify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"iphone 17 price\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": false\n}"
+            },
+            "url": "{{baseUrl}}/chat",
+            "description": "Returns intent=clarify with model/storage/region questions"
+          }
+        },
+        {
+          "name": "Chat - iPhone 17 Pro detailed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"iPhone 17 Pro 256GB India price\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": true\n}"
+            },
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Chat Stream - 22K Gold (SSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"22 karat gold rate today mumbai\",\n  \"session_id\": \"{{session_id}}\",\n  \"save_to_memory\": false\n}"
+            },
+            "url": "{{baseUrl}}/chat/stream",
+            "description": "SSE streaming — meta, sources, token, done"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory",
+      "item": [
+        {
+          "name": "Create Note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.ids && json.ids.length) {",
+                  "  pm.collectionVariables.set('memory_id', json.ids[0]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"My Python notes: use FastAPI + Chroma for RAG. Database design: users, notes, embeddings.\",\n  \"title\": \"Python notes\",\n  \"tags\": \"python,rag,db\"\n}"
+            },
+            "url": "{{baseUrl}}/memory/notes",
+            "description": "Save a text note into Chroma"
+          }
+        },
+        {
+          "name": "Upload Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select a .txt / .md / .pdf file"
+                },
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Course notes"
+                },
+                {
+                  "key": "tags",
+                  "type": "text",
+                  "value": "study"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/memory/upload",
+            "description": "Upload and index a document"
+          }
+        },
+        {
+          "name": "Search Memory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memory/search?q=python%20notes&k=4&doc_type=note",
+              "host": ["{{baseUrl}}"],
+              "path": ["memory", "search"],
+              "query": [
+                {"key": "q", "value": "python notes"},
+                {"key": "k", "value": "4"},
+                {"key": "doc_type", "value": "note"}
+              ]
+            },
+            "description": "Direct semantic search"
+          }
+        },
+        {
+          "name": "Memory Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/memory/stats",
+            "description": "Collection document count"
+          }
+        },
+        {
+          "name": "Delete Memory",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/memory/{{memory_id}}",
+            "description": "Delete chunk by id (set from Create Note test script)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI",
+      "item": [
+        {
+          "name": "Get OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/openapi.json",
+            "description": "Raw OpenAPI 3 schema used by Swagger UI"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# AI Second Brain – app dependencies
+# Install from this folder: pip install -r requirements-second-brain.txt
+
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+python-dotenv
+
+langchain
+langchain-core
+langchain-community
+langchain-openai
+langchain-chroma
+langchain-huggingface
+langchain-text-splitters
+
+openai
+chromadb
+sentence-transformers
+huggingface-hub
+transformers
+
+pypdf
+duckduckgo-search
+ddgs
+requests
+numpy
+pytest

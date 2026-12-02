@@ -115,11 +115,46 @@ A beginner-friendly, step-by-step reference for core Python concepts: **keywords
    - [15.8 frozenset](#158-frozenset)
    - [15.9 Set vs List vs Dict](#159-set-vs-list-vs-dict)
    - [15.10 When to use](#1510-when-to-use-a-set)
-16. [Errors and Exceptions](#16-errors-and-exceptions-basic)
-17. [Modules](#17-modules-basic)
-18. [Quick Practice Checklist](#18-quick-practice-checklist)
-19. [Mini Examples](#19-mini-examples)
-20. [Next Steps](#20-next-steps-after-basics)
+16. [Read and Write Files](#16-read-and-write-files-in-python)
+   - [16.1 Open a file](#161-open-a-file)
+   - [16.2 Write to a file](#162-write-to-a-file)
+   - [16.3 Read a file](#163-read-a-file)
+   - [16.4 Append to a file](#164-append-to-a-file)
+   - [16.5 with statement](#165-with-statement-best-way)
+   - [16.6 File modes](#166-file-modes)
+   - [16.7 Read line by line](#167-read-line-by-line)
+   - [16.8 Practical examples](#168-practical-examples)
+17. [Errors and Exceptions](#17-errors-and-exceptions-basic)
+18. [Modules (Built-in / Standard)](#18-modules-builtin--most-used)
+   - [18.1 How to import](#181-how-to-import)
+   - [18.2 Most used modules](#182-most-used-built-in-modules)
+   - [18.3 os](#183-os--files--folders)
+   - [18.4 pathlib](#184-pathlib--modern-paths)
+   - [18.5 sys](#185-sys)
+   - [18.6 math](#186-math)
+   - [18.7 random](#187-random)
+   - [18.8 datetime / time](#188-datetime--time)
+   - [18.9 json](#189-json)
+   - [18.10 csv](#1810-csv)
+   - [18.11 collections](#1811-collections)
+   - [18.12 re](#1812-re--regex)
+   - [18.13 shutil](#1813-shutil)
+   - [18.14 Other useful modules](#1814-other-useful-modules)
+19. [OOP in Python](#19-oop-in-python)
+   - [19.1 Class and Object](#191-class-and-object)
+   - [19.2 `__init__` in detail](#192-__init__-in-detail)
+   - [19.3 Methods](#193-methods)
+   - [19.4 Instance vs Class attributes](#194-instance-vs-class-attributes)
+   - [19.5 Inheritance](#195-inheritance)
+   - [19.6 `super()`](#196-super)
+   - [19.7 Encapsulation](#197-encapsulation)
+   - [19.8 Abstraction](#198-abstraction)
+   - [19.9 Polymorphism](#199-polymorphism)
+   - [19.10 Special methods](#1910-special-methods-dunder)
+   - [19.11 `@staticmethod` / `@classmethod`](#1911-staticmethod--classmethod)
+20. [Quick Practice Checklist](#20-quick-practice-checklist)
+21. [Mini Examples](#21-mini-examples)
+22. [Next Steps](#22-next-steps-after-basics)
 
 ---
 
@@ -3008,7 +3043,295 @@ print(len(cities))
 
 ---
 
-## 16. Errors and Exceptions (Basic)
+## 16. Read and Write Files in Python
+
+File handling means saving data to a file and reading it back later.
+
+**Basic idea:**
+1. Open the file
+2. Read or write
+3. Close the file
+
+---
+
+### 16.1 Open a file
+
+```python
+file = open("data.txt", "w")  # open for writing
+file.write("Hello")
+file.close()                  # always close when done
+```
+
+**Syntax:** `open(filename, mode)`
+
+| Part | Meaning |
+|------|---------|
+| `filename` | Name/path of the file |
+| `mode` | What you want to do (`r`, `w`, `a`, …) |
+
+---
+
+### 16.2 Write to a file
+
+Mode `"w"` creates a new file, or **overwrites** if it already exists.
+
+```python
+file = open("notes.txt", "w")
+file.write("Hello Python\n")
+file.write("I am learning file handling\n")
+file.close()
+```
+
+Write multiple lines at once:
+
+```python
+lines = ["Apple\n", "Banana\n", "Mango\n"]
+file = open("fruits.txt", "w")
+file.writelines(lines)
+file.close()
+```
+
+---
+
+### 16.3 Read a file
+
+Mode `"r"` reads an existing file.
+
+```python
+file = open("notes.txt", "r")
+content = file.read()
+print(content)
+file.close()
+```
+
+**Read methods:**
+
+| Method | What it does |
+|--------|--------------|
+| `read()` | Read whole file as one string |
+| `read(n)` | Read first `n` characters |
+| `readline()` | Read one line |
+| `readlines()` | Read all lines into a list |
+
+```python
+file = open("notes.txt", "r")
+
+print(file.read(5))        # first 5 characters
+file.seek(0)               # go back to start
+
+print(file.readline())     # first line
+print(file.readlines())    # remaining lines as list
+file.close()
+```
+
+---
+
+### 16.4 Append to a file
+
+Mode `"a"` adds new data at the **end** without deleting old content.
+
+```python
+file = open("notes.txt", "a")
+file.write("This is a new line\n")
+file.close()
+```
+
+---
+
+### 16.5 `with` statement (best way)
+
+Using `with` automatically closes the file — preferred style.
+
+```python
+# write
+with open("notes.txt", "w") as file:
+    file.write("Hello with statement\n")
+
+# read
+with open("notes.txt", "r") as file:
+    print(file.read())
+
+# append
+with open("notes.txt", "a") as file:
+    file.write("Another line\n")
+```
+
+No need to call `file.close()` when using `with`.
+
+---
+
+### 16.6 File modes
+
+| Mode | Meaning |
+|------|---------|
+| `"r"` | Read (file must exist) |
+| `"w"` | Write (creates new / overwrites) |
+| `"a"` | Append (add at end) |
+| `"x"` | Create new file only (error if exists) |
+| `"r+"` | Read and write (file must exist; keeps old content) |
+| `"w+"` | Write and read (overwrites if exists; creates if not) |
+| `"a+"` | Append and read (keeps old content; creates if not) |
+| `"rb"` / `"wb"` | Read/write **binary** (images, etc.) |
+
+#### Important: what `"w+"` really does
+
+`"w+"` = write + read
+
+| Situation | What happens |
+|-----------|--------------|
+| File **exists** | Old content is **deleted** (cleared), then you can write/read |
+| File **not found** | File is **created** new |
+
+So it is **not**: "if not found then delete".
+
+Correct idea:
+- **If found** → delete old content (overwrite / empty file)
+- **If not found** → create new file
+
+```python
+# If demo.txt already has text, this ERASES it first
+with open("demo.txt", "w+") as file:
+    file.write("Fresh content\n")
+    file.seek(0)           # go back to start before reading
+    print(file.read())     # Fresh content
+```
+
+#### `"r+"` vs `"w+"` vs `"a+"`
+
+| Mode | File must exist? | Keeps old content? | Read? | Write? |
+|------|------------------|--------------------|-------|--------|
+| `"r+"` | Yes | Yes | Yes | Yes (from current position) |
+| `"w+"` | No (creates if missing) | No — clears file | Yes | Yes |
+| `"a+"` | No (creates if missing) | Yes — adds at end | Yes | Yes (always at end) |
+
+```python
+# r+ : file must exist, content stays
+with open("demo.txt", "r+") as file:
+    print(file.read())
+    file.write("\nExtra line")
+
+# a+ : keep old data, write goes to the end
+with open("demo.txt", "a+") as file:
+    file.write("Appended\n")
+    file.seek(0)
+    print(file.read())
+```
+
+```python
+# create only if file does not exist
+with open("newfile.txt", "x") as file:
+    file.write("Created once\n")
+```
+
+---
+
+### 16.7 Read line by line
+
+Best for large files (does not load everything at once).
+
+```python
+with open("notes.txt", "r") as file:
+    for line in file:
+        print(line.strip())  # strip() removes \n
+```
+
+```python
+with open("notes.txt", "r") as file:
+    lines = file.readlines()
+    for i, line in enumerate(lines, start=1):
+        print(i, line.strip())
+```
+
+---
+
+### 16.8 Practical examples
+
+#### Example 1 — Save user input to a file
+
+```python
+name = input("Enter name: ").strip()
+age = input("Enter age: ").strip()
+
+with open("user.txt", "w") as file:
+    file.write(f"Name: {name}\n")
+    file.write(f"Age: {age}\n")
+
+print("Saved to user.txt")
+```
+
+#### Example 2 — Read and count lines/words
+
+```python
+with open("notes.txt", "r") as file:
+    text = file.read()
+
+print("Characters:", len(text))
+print("Words:", len(text.split()))
+print("Lines:", len(text.splitlines()))
+```
+
+#### Example 3 — Copy one file to another
+
+```python
+with open("notes.txt", "r") as source:
+    data = source.read()
+
+with open("copy.txt", "w") as target:
+    target.write(data)
+
+print("File copied")
+```
+
+#### Example 4 — Handle missing file safely
+
+```python
+try:
+    with open("missing.txt", "r") as file:
+        print(file.read())
+except FileNotFoundError:
+    print("File not found")
+```
+
+---
+
+### 16.9 Important notes
+
+- `"w"` **deletes old content** — use `"a"` to keep old data
+- Always prefer `with open(...)`
+- Use `strip()` when reading lines to remove `\n`
+- File path can be relative (`"data.txt"`) or absolute (`"/Users/.../data.txt"`)
+- For CSV/JSON later, use modules like `csv` and `json`
+
+```python
+# check if file exists
+import os
+print(os.path.exists("notes.txt"))  # True / False
+```
+
+---
+
+### 16.10 Quick practice
+
+```python
+# 1) Write 3 cities to cities.txt
+with open("cities.txt", "w") as file:
+    file.write("Delhi\n")
+    file.write("Mumbai\n")
+    file.write("Pune\n")
+
+# 2) Append one more city
+with open("cities.txt", "a") as file:
+    file.write("Jaipur\n")
+
+# 3) Read and print each city with a number
+with open("cities.txt", "r") as file:
+    for i, line in enumerate(file, start=1):
+        print(i, line.strip())
+```
+
+---
+
+## 17. Errors and Exceptions (Basic)
 
 ```python
 try:
@@ -3021,22 +3344,1172 @@ finally:
 
 ---
 
-## 17. Modules (Basic)
+## 18. Modules (Built-in / Most Used)
+
+A **module** is a file with ready-made Python code (functions, classes, variables) you can import and use.
+
+Python comes with many modules already installed — this is called the **Standard Library**.  
+You do **not** need `pip` for these.
+
+---
+
+### 18.1 How to import
 
 ```python
 import math
 print(math.sqrt(16))  # 4.0
 
-from math import pi
+from math import pi, sqrt
 print(pi)
+print(sqrt(25))
 
 import math as m
 print(m.ceil(3.2))    # 4
+
+# see module functions
+print(dir(math))
 ```
 
 ---
 
-## 18. Quick Practice Checklist
+### 18.2 Most used built-in modules
+
+| Module | Used for |
+|--------|----------|
+| `os` | Files, folders, environment, system paths |
+| `pathlib` | Modern file/folder paths |
+| `sys` | Python runtime, args, exit |
+| `math` | Math functions |
+| `random` | Random numbers / choices |
+| `datetime` | Dates and times |
+| `time` | Sleep, timestamps |
+| `json` | Read/write JSON data |
+| `csv` | Read/write CSV files |
+| `collections` | Extra data structures |
+| `re` | Pattern search (regex) |
+| `shutil` | Copy / move / delete folders |
+| `statistics` | Mean, median, etc. |
+| `urllib` | Basic web requests |
+| `subprocess` | Run system commands |
+| `logging` | App logs |
+| `argparse` | Command-line arguments |
+
+---
+
+### 18.3 `os` — files & folders
+
+Most used for everyday scripts.
+
+```python
+import os
+
+# current working directory
+print(os.getcwd())
+
+# change directory
+# os.chdir("/Users/amit/Documents")
+
+# list files/folders
+print(os.listdir("."))
+
+# create folder
+os.makedirs("demo_folder", exist_ok=True)
+
+# check exists
+print(os.path.exists("demo_folder"))
+print(os.path.isfile("notes.txt"))
+print(os.path.isdir("demo_folder"))
+
+# join paths (safe way)
+path = os.path.join("demo_folder", "data.txt")
+print(path)
+
+# file name parts
+print(os.path.basename(path))   # data.txt
+print(os.path.dirname(path))    # demo_folder
+print(os.path.splitext(path))   # ('demo_folder/data', '.txt')
+
+# rename / remove
+# os.rename("old.txt", "new.txt")
+# os.remove("new.txt")
+# os.rmdir("demo_folder")        # folder must be empty
+
+# environment variables
+print(os.environ.get("HOME") or os.environ.get("USERPROFILE"))
+```
+
+Walk through folders:
+
+```python
+import os
+
+for root, dirs, files in os.walk("."):
+    print(root, dirs, files)
+    break  # only first level demo
+```
+
+---
+
+### 18.4 `pathlib` — modern paths
+
+Cleaner alternative to many `os.path` uses.
+
+```python
+from pathlib import Path
+
+p = Path("notes.txt")
+print(p.exists())
+print(p.name)       # notes.txt
+print(p.suffix)     # .txt
+print(p.resolve())  # full path
+
+# create folder
+Path("output").mkdir(exist_ok=True)
+
+# write / read text easily
+Path("hello.txt").write_text("Hello Python\n", encoding="utf-8")
+print(Path("hello.txt").read_text(encoding="utf-8"))
+
+# list files
+for file in Path(".").glob("*.txt"):
+    print(file)
+```
+
+---
+
+### 18.5 `sys`
+
+```python
+import sys
+
+print(sys.version)          # Python version
+print(sys.platform)         # os name idea (win32, darwin, linux)
+print(sys.argv)             # command line args: python app.py a b
+
+# stop program
+# sys.exit("Stopped")
+```
+
+---
+
+### 18.6 `math`
+
+```python
+import math
+
+print(math.sqrt(16))     # 4.0
+print(math.pow(2, 3))    # 8.0
+print(math.ceil(3.2))    # 4
+print(math.floor(3.8))   # 3
+print(math.pi)           # 3.14159...
+print(math.factorial(5)) # 120
+print(math.sin(math.pi / 2))
+```
+
+---
+
+### 18.7 `random`
+
+```python
+import random
+
+print(random.random())          # 0.0 to 1.0
+print(random.randint(1, 10))    # 1 to 10 inclusive
+print(random.randrange(0, 10, 2))
+
+fruits = ["apple", "banana", "mango"]
+print(random.choice(fruits))
+print(random.sample(fruits, 2))
+
+random.shuffle(fruits)
+print(fruits)
+```
+
+---
+
+### 18.8 `datetime` / `time`
+
+```python
+from datetime import datetime, timedelta, date
+
+now = datetime.now()
+print(now)
+print(now.strftime("%Y-%m-%d %H:%M:%S"))
+print(now.year, now.month, now.day)
+
+today = date.today()
+print(today)
+
+tomorrow = today + timedelta(days=1)
+print(tomorrow)
+
+# parse string to date
+dt = datetime.strptime("2026-11-23", "%Y-%m-%d")
+print(dt)
+```
+
+```python
+import time
+
+print(time.time())   # timestamp
+time.sleep(1)        # wait 1 second
+print("Done")
+```
+
+---
+
+### 18.9 `json`
+
+Very common for APIs and config files.
+
+```python
+import json
+
+person = {"name": "Amit", "age": 25, "skills": ["Python", "SQL"]}
+
+# dict → JSON string
+text = json.dumps(person, indent=2)
+print(text)
+
+# JSON string → dict
+data = json.loads(text)
+print(data["name"])
+
+# write JSON file
+with open("person.json", "w", encoding="utf-8") as f:
+    json.dump(person, f, indent=2)
+
+# read JSON file
+with open("person.json", "r", encoding="utf-8") as f:
+    loaded = json.load(f)
+print(loaded)
+```
+
+---
+
+### 18.10 `csv`
+
+```python
+import csv
+
+# write CSV
+with open("students.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "marks"])
+    writer.writerow(["Amit", 90])
+    writer.writerow(["Neha", 85])
+
+# read CSV
+with open("students.csv", "r", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    for row in reader:
+        print(row)
+
+# read as dict
+with open("students.csv", "r", encoding="utf-8") as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        print(row["name"], row["marks"])
+```
+
+---
+
+### 18.11 `collections`
+
+```python
+from collections import Counter, defaultdict, namedtuple
+
+# count items
+nums = [1, 2, 2, 3, 3, 3]
+print(Counter(nums))  # Counter({3: 3, 2: 2, 1: 1})
+
+# defaultdict — auto default value
+scores = defaultdict(int)
+scores["Amit"] += 10
+print(scores["Amit"])      # 10
+print(scores["Unknown"])   # 0 (no KeyError)
+
+# namedtuple — tuple with names
+Point = namedtuple("Point", ["x", "y"])
+p = Point(10, 20)
+print(p.x, p.y)
+```
+
+---
+
+### 18.12 `re` — regex
+
+```python
+import re
+
+text = "My phone is 9876543210 and code is A12"
+
+print(re.findall(r"\d+", text))          # ['9876543210', '12']
+print(re.search(r"phone", text))         # match object
+print(re.sub(r"\d+", "***", text))       # replace digits
+
+email = "amit@example.com"
+print(bool(re.match(r"^[\w.-]+@[\w.-]+\.\w+$", email)))
+```
+
+---
+
+### 18.13 `shutil`
+
+```python
+import shutil
+from pathlib import Path
+
+Path("source").mkdir(exist_ok=True)
+Path("source/a.txt").write_text("hi")
+
+# copy file
+shutil.copy("source/a.txt", "source/b.txt")
+
+# copy whole folder
+shutil.copytree("source", "backup", dirs_exist_ok=True)
+
+# move / rename
+# shutil.move("source/b.txt", "source/c.txt")
+
+# delete folder with contents
+# shutil.rmtree("backup")
+```
+
+---
+
+### 18.14 Other useful modules
+
+| Module | Quick use |
+|--------|-----------|
+| `statistics` | `mean`, `median`, `mode` |
+| `string` | letters, digits constants |
+| `itertools` | advanced looping tools |
+| `functools` | `lru_cache`, helpers |
+| `typing` | type hints |
+| `logging` | better than many print logs |
+| `argparse` | CLI apps |
+| `subprocess` | run shell commands |
+| `tempfile` | temporary files |
+| `zipfile` | zip/unzip files |
+| `hashlib` | hashes (md5, sha256) |
+| `uuid` | unique IDs |
+| `copy` | `deepcopy` |
+| `pprint` | pretty print data |
+
+```python
+import statistics, string, uuid, hashlib
+
+print(statistics.mean([10, 20, 30]))      # 20
+print(string.ascii_letters)
+print(uuid.uuid4())
+print(hashlib.sha256(b"hello").hexdigest())
+```
+
+---
+
+### 18.15 Built-in vs install with pip
+
+| Type | Example | Install needed? |
+|------|---------|-----------------|
+| Built-in / Standard | `os`, `json`, `math` | No |
+| External package | `requests`, `pandas`, `numpy` | Yes (`pip install ...`) |
+
+```bash
+pip install requests
+```
+
+```python
+# after install
+# import requests
+# print(requests.get("https://api.github.com").status_code)
+```
+
+---
+
+### 18.16 Quick practice
+
+```python
+import os, json, random
+from datetime import datetime
+from pathlib import Path
+
+# 1) Create output folder
+Path("output").mkdir(exist_ok=True)
+
+# 2) Save random number + current time as JSON
+data = {
+    "number": random.randint(1, 100),
+    "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+}
+
+with open(os.path.join("output", "result.json"), "w") as f:
+    json.dump(data, f, indent=2)
+
+# 3) Read it back
+with open("output/result.json") as f:
+    print(json.load(f))
+```
+
+---
+
+## 19. OOP in Python
+
+**OOP** = Object-Oriented Programming.
+
+Instead of only writing functions, you create **classes** (blueprints) and **objects** (real items made from that blueprint).
+
+**Main ideas (4 pillars of OOP):**
+- Class → blueprint
+- Object → real instance
+- Encapsulation → hide internal details
+- Abstraction → show only what is needed, hide complex details
+- Inheritance → child class reuses parent class
+- Polymorphism → same method name, different behavior
+
+---
+
+### 19.1 Class and Object
+
+```python
+class Dog:
+    pass
+
+# create objects (instances)
+d1 = Dog()
+d2 = Dog()
+
+print(type(d1))  # <class '__main__.Dog'>
+```
+
+Real example:
+
+```python
+class Dog:
+    def bark(self):
+        print("Woof!")
+
+tommy = Dog()
+tommy.bark()  # Woof!
+```
+
+---
+
+### 19.2 `__init__` in detail
+
+`__init__` is a special method (dunder method) in a class.
+
+**Full name idea:** “initialize”  
+**Job:** set up / initialize a new object when it is created.
+
+It is often called the **constructor** in beginner terms  
+(technically, `__new__` creates the object, `__init__` initializes it).
+
+---
+
+#### 1. Basic example
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+s1 = Student("Amit", 25)   # __init__ runs automatically here
+s2 = Student("Neha", 22)
+
+print(s1.name, s1.age)  # Amit 25
+print(s2.name, s2.age)  # Neha 22
+```
+
+You never write `s1.__init__(...)` normally.  
+Python calls it for you when you do `Student(...)`.
+
+---
+
+#### 2. What is `self`?
+
+`self` means **the current object**.
+
+| In class | Meaning |
+|----------|---------|
+| `self` | this object |
+| `self.name` | name belonging to this object |
+| `self.age` | age belonging to this object |
+
+```python
+class Car:
+    def __init__(self, brand):
+        self.brand = brand
+
+c1 = Car("Toyota")
+c2 = Car("Honda")
+
+print(c1.brand)  # Toyota
+print(c2.brand)  # Honda
+```
+
+- First parameter of `__init__` must be `self`
+- You do **not** pass `self` when creating object:
+  - Correct: `Car("Toyota")`
+  - Wrong: `Car(self, "Toyota")`
+
+---
+
+#### 3. Why use `__init__`?
+
+Without `__init__`, you set values later:
+
+```python
+class Student:
+    pass
+
+s = Student()
+s.name = "Amit"
+s.age = 25
+```
+
+With `__init__`, object is ready immediately:
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+s = Student("Amit", 25)  # clean and ready
+```
+
+---
+
+#### 4. Default values in `__init__`
+
+```python
+class Student:
+    def __init__(self, name, age=18, course="Python"):
+        self.name = name
+        self.age = age
+        self.course = course
+
+s1 = Student("Amit")
+s2 = Student("Neha", 22, "Java")
+
+print(s1.name, s1.age, s1.course)  # Amit 18 Python
+print(s2.name, s2.age, s2.course)  # Neha 22 Java
+```
+
+---
+
+#### 5. `__init__` with validation
+
+```python
+class Student:
+    def __init__(self, name, marks):
+        if marks < 0 or marks > 100:
+            raise ValueError("Marks must be between 0 and 100")
+        self.name = name
+        self.marks = marks
+
+s = Student("Amit", 90)
+# s2 = Student("Neha", 150)  # ValueError
+```
+
+---
+
+#### 6. `__init__` in inheritance (`super()`)
+
+Child class should often call parent `__init__`.
+
+```python
+class Person:
+    def __init__(self, name):
+        self.name = name
+        print("Person init")
+
+class Employee(Person):
+    def __init__(self, name, salary):
+        super().__init__(name)   # call parent __init__
+        self.salary = salary
+        print("Employee init")
+
+e = Employee("Amit", 50000)
+print(e.name, e.salary)
+```
+
+Output:
+
+```text
+Person init
+Employee init
+Amit 50000
+```
+
+---
+
+#### 7. Can a class have no `__init__`?
+
+Yes. Python provides a default empty one.
+
+```python
+class Demo:
+    pass
+
+d = Demo()  # still works
+```
+
+If parent has `__init__` and child does not, child uses parent `__init__`.
+
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Animal):
+    pass
+
+d = Dog("Tommy")
+print(d.name)  # Tommy
+```
+
+---
+
+#### 8. `__init__` vs normal method
+
+| Point | `__init__` | Normal method |
+|-------|------------|---------------|
+| When called | Automatically on object create | You call it |
+| Purpose | Set starting values | Do some action |
+| Return | Should return `None` | Can return any value |
+| Name | Fixed: `__init__` | Any name |
+
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+    def greet(self):
+        return f"Hi, I am {self.name}"
+
+s = Student("Amit")   # calls __init__
+print(s.greet())      # calls normal method
+```
+
+---
+
+#### 9. Important rules
+
+1. `__init__` name must be exact: `__init__` (two underscores each side)
+2. First argument is `self`
+3. Do **not** return a value from `__init__` (except `None`)
+4. Use it to set attributes with `self.x = ...`
+5. It can take any number of parameters
+6. One class has one `__init__` (no method overloading like Java)
+
+```python
+# Wrong: returning from __init__
+class Bad:
+    def __init__(self, x):
+        self.x = x
+        # return x   # don't do this
+```
+
+---
+
+#### 10. `__init__` vs `__new__` (extra note)
+
+| Method | Role |
+|--------|------|
+| `__new__` | Creates the object (advanced) |
+| `__init__` | Initializes the object (common) |
+
+For beginners, focus on `__init__`.
+
+```python
+class Demo:
+    def __new__(cls):
+        print("Creating object")
+        return super().__new__(cls)
+
+    def __init__(self):
+        print("Initializing object")
+
+d = Demo()
+# Creating object
+# Initializing object
+```
+
+---
+
+#### 11. Quick practice
+
+```python
+# Create class Book with __init__(title, author, pages)
+# Add default pages=100
+# Create 2 books and print details
+
+class Book:
+    def __init__(self, title, author, pages=100):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+    def show(self):
+        print(f"{self.title} by {self.author}, {self.pages} pages")
+
+b1 = Book("Python Basics", "Amit")
+b2 = Book("OOP Guide", "Neha", 250)
+b1.show()
+b2.show()
+```
+
+---
+
+### 19.3 Methods
+
+A **method** is a function inside a class.
+
+```python
+class Student:
+    def __init__(self, name, marks):
+        self.name = name
+        self.marks = marks
+
+    def show(self):
+        print(f"{self.name} scored {self.marks}")
+
+    def is_pass(self):
+        return self.marks >= 40
+
+s = Student("Amit", 85)
+s.show()
+print(s.is_pass())  # True
+```
+
+---
+
+### 19.4 Instance vs Class attributes
+
+| Type | Belongs to | Example |
+|------|------------|---------|
+| Instance attribute | One object | `self.name` |
+| Class attribute | Shared by all objects | `Student.school` |
+
+```python
+class Student:
+    school = "ABC School"   # class attribute (shared)
+
+    def __init__(self, name):
+        self.name = name    # instance attribute
+
+s1 = Student("Amit")
+s2 = Student("Neha")
+
+print(s1.name, s1.school)  # Amit ABC School
+print(s2.name, s2.school)  # Neha ABC School
+
+Student.school = "XYZ School"
+print(s1.school)  # XYZ School
+```
+
+---
+
+### 19.5 Inheritance
+
+A child class gets features from a parent class.
+
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        print("Some sound")
+
+class Dog(Animal):          # Dog inherits Animal
+    def speak(self):        # override method
+        print(f"{self.name} says Woof!")
+
+class Cat(Animal):
+    def speak(self):
+        print(f"{self.name} says Meow!")
+
+d = Dog("Tommy")
+c = Cat("Kitty")
+d.speak()  # Tommy says Woof!
+c.speak()  # Kitty says Meow!
+```
+
+---
+
+### 19.6 `super()`
+
+Use `super()` to call the parent class method.
+
+```python
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+class Employee(Person):
+    def __init__(self, name, salary):
+        super().__init__(name)   # call Person.__init__
+        self.salary = salary
+
+    def show(self):
+        print(self.name, self.salary)
+
+e = Employee("Amit", 50000)
+e.show()  # Amit 50000
+```
+
+---
+
+### 19.7 Encapsulation
+
+Hide internal data. In Python, convention:
+
+| Style | Meaning |
+|-------|---------|
+| `name` | public |
+| `_name` | protected (internal use) |
+| `__name` | private-like (name mangling) |
+
+```python
+class BankAccount:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.__balance = balance   # private-like
+
+    def deposit(self, amount):
+        if amount > 0:
+            self.__balance += amount
+
+    def get_balance(self):
+        return self.__balance
+
+acc = BankAccount("Amit", 1000)
+acc.deposit(500)
+print(acc.get_balance())  # 1500
+# print(acc.__balance)    # AttributeError
+```
+
+---
+
+### 19.8 Abstraction
+
+**Abstraction** means showing only important features and hiding complex internal details.
+
+Real-life example:
+- You use a TV remote (`on`, `off`, `volume`)
+- You do **not** need to know circuit wiring inside
+
+In Python, abstraction is often done with:
+1. Abstract Base Classes (`ABC`)
+2. Abstract methods (`@abstractmethod`)
+
+Child classes **must** implement the abstract methods.
+
+---
+
+#### 1. Why abstraction?
+
+| Without abstraction | With abstraction |
+|---------------------|------------------|
+| Every class free to define anything | Common structure is forced |
+| Easy to miss important methods | Child must implement required methods |
+| Harder to maintain | Clear blueprint / contract |
+
+---
+
+#### 2. Basic abstract class example
+
+```python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):          # abstract class
+    @abstractmethod
+    def area(self):        # abstract method (no body)
+        pass
+
+    @abstractmethod
+    def perimeter(self):
+        pass
+
+# s = Shape()   # Error! cannot create object of abstract class
+```
+
+---
+
+#### 3. Child classes must implement abstract methods
+
+```python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        pass
+
+class Rectangle(Shape):
+    def __init__(self, length, width):
+        self.length = length
+        self.width = width
+
+    def area(self):                 # must implement
+        return self.length * self.width
+
+class Circle(Shape):
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):                 # must implement
+        return 3.14 * self.radius * self.radius
+
+r = Rectangle(5, 4)
+c = Circle(7)
+print(r.area())  # 20
+print(c.area())  # 153.86
+```
+
+If child class misses abstract method → error:
+
+```python
+class Triangle(Shape):
+    pass
+
+# t = Triangle()  # TypeError: Can't instantiate abstract class
+```
+
+---
+
+#### 4. Abstract class can also have normal methods
+
+```python
+from abc import ABC, abstractmethod
+
+class Vehicle(ABC):
+    def start(self):                 # normal method
+        print("Vehicle started")
+
+    @abstractmethod
+    def fuel_type(self):             # abstract method
+        pass
+
+class Car(Vehicle):
+    def fuel_type(self):
+        return "Petrol"
+
+class Bike(Vehicle):
+    def fuel_type(self):
+        return "Petrol/Electric"
+
+car = Car()
+car.start()                 # Vehicle started
+print(car.fuel_type())      # Petrol
+```
+
+---
+
+#### 5. Abstraction vs Encapsulation
+
+| Point | Abstraction | Encapsulation |
+|-------|-------------|---------------|
+| Focus | Hide complexity / show essentials | Hide data / protect data |
+| Idea | “What object can do” | “How data is protected” |
+| Example | Abstract method `area()` | Private `__balance` |
+| Tool | `ABC`, `@abstractmethod` | `_` / `__` + getters/setters |
+
+Simple memory tip:
+- Abstraction → hide **implementation details**
+- Encapsulation → hide **data**
+
+---
+
+#### 6. Quick practice
+
+```python
+from abc import ABC, abstractmethod
+
+# Create abstract class Payment with method pay()
+# Create child classes CashPayment and UpiPayment
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass
+
+class CashPayment(Payment):
+    def pay(self, amount):
+        print(f"Paid ₹{amount} by cash")
+
+class UpiPayment(Payment):
+    def pay(self, amount):
+        print(f"Paid ₹{amount} by UPI")
+
+payments = [CashPayment(), UpiPayment()]
+for p in payments:
+    p.pay(500)
+```
+
+---
+
+### 19.9 Polymorphism
+
+Same method name, different behavior in different classes.
+
+```python
+class Dog:
+    def speak(self):
+        return "Woof"
+
+class Cat:
+    def speak(self):
+        return "Meow"
+
+animals = [Dog(), Cat()]
+for animal in animals:
+    print(animal.speak())
+```
+
+Also works with inheritance (child overrides parent method).
+
+---
+
+### 19.10 Special methods (dunder)
+
+Methods with `__name__` give special behavior.
+
+| Method | Used for |
+|--------|----------|
+| `__init__` | Create object |
+| `__str__` | Nice print text |
+| `__repr__` | Developer representation |
+| `__len__` | `len(obj)` |
+| `__eq__` | `obj1 == obj2` |
+
+```python
+class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+
+    def __str__(self):
+        return f"{self.title} ({self.pages} pages)"
+
+    def __len__(self):
+        return self.pages
+
+b = Book("Python Basics", 300)
+print(b)        # Python Basics (300 pages)
+print(len(b))   # 300
+```
+
+---
+
+### 19.11 `@staticmethod` / `@classmethod`
+
+```python
+class MathUtils:
+    @staticmethod
+    def add(a, b):          # no self / cls needed
+        return a + b
+
+print(MathUtils.add(2, 3))  # 5
+```
+
+```python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    @classmethod
+    def from_string(cls, text):   # receives class itself
+        name, age = text.split("-")
+        return cls(name, int(age))
+
+    @staticmethod
+    def is_adult(age):
+        return age >= 18
+
+s = Student.from_string("Amit-25")
+print(s.name, s.age)          # Amit 25
+print(Student.is_adult(25))   # True
+```
+
+| Type | First argument | Use |
+|------|----------------|-----|
+| Instance method | `self` | Works with one object |
+| Class method | `cls` | Works with class / alternate constructors |
+| Static method | none | Utility function inside class |
+
+---
+
+### 19.11 Full mini example
+
+```python
+class Vehicle:
+    def __init__(self, brand):
+        self.brand = brand
+
+    def info(self):
+        print(f"Brand: {self.brand}")
+
+class Car(Vehicle):
+    def __init__(self, brand, model):
+        super().__init__(brand)
+        self.model = model
+
+    def info(self):
+        print(f"Car: {self.brand} {self.model}")
+
+class Bike(Vehicle):
+    def __init__(self, brand, cc):
+        super().__init__(brand)
+        self.cc = cc
+
+    def info(self):
+        print(f"Bike: {self.brand} {self.cc}cc")
+
+vehicles = [Car("Toyota", "Innova"), Bike("Honda", 150)]
+for v in vehicles:
+    v.info()
+```
+
+---
+
+### 19.12 Quick practice
+
+```python
+# 1) Create class Product(name, price)
+# 2) Add method show()
+# 3) Create child class DiscountedProduct with discount %
+# 4) Add method final_price()
+
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def show(self):
+        print(self.name, self.price)
+
+class DiscountedProduct(Product):
+    def __init__(self, name, price, discount):
+        super().__init__(name, price)
+        self.discount = discount
+
+    def final_price(self):
+        return self.price - (self.price * self.discount / 100)
+
+p = DiscountedProduct("Laptop", 50000, 10)
+p.show()
+print(p.final_price())  # 45000.0
+```
+
+---
+
+## 20. Quick Practice Checklist
 
 - [ ] Create variables of each basic type (`int`, `float`, `str`, `bool`, `list`, `tuple`, `dict`, `set`)
 - [ ] Print `type()` for each
@@ -3047,10 +4520,12 @@ print(m.ceil(3.2))    # 4
 - [ ] Write a function that returns a value
 - [ ] Convert types with `int()`, `str()`, `float()`
 - [ ] Use `in`, `and`, `or`, `not`, `is`, `is not`
+- [ ] Write and read a text file using `with open(...)`
+- [ ] Create a class with `__init__`, method, and inheritance
 
 ---
 
-## 19. Mini Examples
+## 21. Mini Examples
 
 ### Example 1 — Simple calculator idea
 
@@ -3081,13 +4556,13 @@ print(f"Upper = {word.upper()}")
 
 ---
 
-## 20. Next Steps (After Basics)
+## 22. Next Steps (After Basics)
 
-1. File handling (`open`, `read`, `write`)
-2. List/dict comprehensions
-3. Object-oriented programming (`class`)
-4. Virtual environments and packages (`pip`)
-5. Standard library (`datetime`, `os`, `json`, `random`)
+1. List/dict comprehensions
+2. Practice OOP mini projects (Bank, Library, Student system)
+3. Virtual environments and packages (`pip`)
+4. External libraries (`requests`, `pandas`, `numpy`)
+5. Practice small projects using `os`, `json`, `datetime`
 
 ---
 
