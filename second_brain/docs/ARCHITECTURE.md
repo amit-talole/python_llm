@@ -33,8 +33,14 @@ Client
 Conceptual LCEL:
 
 ```text
-classify_only | RunnableBranch(
+# Non-stream (/chat)
+classify_only.invoke | RunnableBranch.invoke(
   web_search | personal_memory | ingest | hybrid
+)
+
+# Stream (/chat/stream)
+classify_only.invoke | stream_branch.stream(
+  WebStreamRunnable | InvokeThenWordStreamRunnable...
 )
 ```
 
@@ -44,7 +50,7 @@ Answer generation also uses LCEL:
 ChatPromptTemplate | RunnableLambda(LLMPort.complete)
 ```
 
-See `app/application/chains/intent_router.py` and `answer_chains.py`.
+See `app/application/chains/intent_router.py`, `stream_runnables.py`, and `answer_chains.py`.
 
 ## Layers
 

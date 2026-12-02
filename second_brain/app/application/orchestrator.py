@@ -10,6 +10,7 @@ from app.application.chains.intent_router import (
     build_intent_branch,
     classify_only,
 )
+from app.application.chains.stream_runnables import build_intent_stream_branch
 from app.application.clarification import (
     check_clarification,
     format_clarification_answer,
@@ -30,7 +31,9 @@ class Orchestrator:
 
         classify_only | RunnableBranch(web | rag | ingest | hybrid)
 
-    Clarification stays as a pre-check (non-LLM rules) before the chain.
+    Streaming:
+
+        classify_only.invoke → stream_branch.stream (Runnables)
     """
 
     def __init__(
@@ -49,7 +52,6 @@ class Orchestrator:
         self._hybrid = hybrid_pipeline
         self._vector_store = vector_store
 
-        # LCEL pieces (classify once, then branch — no double classify)
         self._classify_chain: Runnable = classify_only(classifier)
         self._branch_chain: Runnable = build_intent_branch(
             web=web_pipeline,
@@ -57,7 +59,12 @@ class Orchestrator:
             ingest=ingest_pipeline,
             hybrid=hybrid_pipeline,
         )
-        # Full chain also available: classify | branch
+        self._stream_branch: Runnable = build_intent_stream_branch(
+            web=web_pipeline,
+            rag=rag_pipeline,
+            ingest=ingest_pipeline,
+            hybrid=hybrid_pipeline,
+        )
         self._router_chain: Runnable = self._classify_chain | self._branch_chain
 
     def handle_chat(self, request: ChatRequestDTO) -> ChatResponseDTO:
@@ -80,11 +87,9 @@ class Orchestrator:
                 },
             )
 
-        # 1) LCEL classify
         classified = self._classify_chain.invoke(
             {"message": request.message, "session_id": session_id}
         )
-        # 2) LCEL RunnableBranch → particular pipeline
         result: PipelineResult = self._branch_chain.invoke(classified)
 
         intent = Intent(classified["intent"])
@@ -114,7 +119,13 @@ class Orchestrator:
         )
 
     def stream_chat(self, request: ChatRequestDTO) -> Iterator[str]:
-        """Yield SSE `data: {...}\\n\\n` lines (meta → token* → done)."""
+        """
+        SSE via LCEL Runnables:
+
+            classify_only.invoke(state)
+              → stream_branch.stream(state)   # RunnableBranch.stream
+                  yields sources | token | result
+        """
         session_id = request.session_id or str(uuid4())
 
         clarify = check_clarification(request.message)
@@ -126,6 +137,7 @@ class Orchestrator:
                     "intent": Intent.CLARIFY.value,
                     "session_id": session_id,
                     "clarifying_questions": clarify.questions,
+                    "routing": "pre_chain_clarify",
                 }
             )
             for token in self._words(answer):
@@ -146,6 +158,7 @@ class Orchestrator:
             )
             return
 
+        # 1) LCEL classify
         classified = self._classify_chain.invoke(
             {"message": request.message, "session_id": session_id}
         )
@@ -160,31 +173,29 @@ class Orchestrator:
                 "session_id": session_id,
                 "query_rewrite": query,
                 "confidence": confidence,
-                "routing": "langchain_lcel",
+                "routing": "langchain_lcel_stream_runnable_branch",
             }
         )
 
-        if intent == Intent.WEB_SEARCH:
-            answer_parts: list[str] = []
-            sources: list[dict[str, Any]] = []
-            for event in self._web.stream(query):
-                if event["type"] == "sources":
-                    sources = event["sources"]
-                    yield self._sse({"type": "sources", "sources": sources})
-                elif event["type"] == "token":
-                    answer_parts.append(event["content"])
-                    yield self._sse({"type": "token", "content": event["content"]})
-            answer = "".join(answer_parts).strip()
-            result = PipelineResult(
-                answer=answer,
-                intent=Intent.WEB_SEARCH,
-                sources=[],
-                memory_used=False,
-                metadata={"web_results": len(sources)},
-            )
-            done_sources = sources
-        else:
-            result = self._branch_chain.invoke(classified)
+        # 2) LCEL stream branch (Runnable.stream)
+        result: PipelineResult | None = None
+        done_sources: list[dict[str, Any]] = []
+
+        for event in self._stream_branch.stream(classified):
+            etype = event.get("type")
+            if etype == "sources":
+                done_sources = event.get("sources") or []
+                yield self._sse({"type": "sources", "sources": done_sources})
+            elif etype == "token":
+                yield self._sse({"type": "token", "content": event.get("content") or ""})
+            elif etype == "result":
+                result = event["result"]
+                if event.get("sources") is not None:
+                    done_sources = event["sources"]
+
+        if result is None:
+            # Fallback if a branch only supports invoke
+            result = self._stream_branch.invoke(classified)
             for token in self._words(result.answer):
                 yield self._sse({"type": "token", "content": token})
             done_sources = [s.model_dump() for s in result.sources]
@@ -209,7 +220,7 @@ class Orchestrator:
                     **result.metadata,
                     "confidence": confidence,
                     "query_rewrite": query,
-                    "routing": "langchain_lcel_runnable_branch",
+                    "routing": "langchain_lcel_stream_runnable_branch",
                 },
             }
         )

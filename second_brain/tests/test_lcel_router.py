@@ -123,3 +123,44 @@ def test_orchestrator_reports_lcel_routing():
     )
     assert out.metadata.get("routing") == "langchain_lcel_runnable_branch"
     assert out.intent == Intent.PERSONAL_MEMORY
+
+
+def test_stream_chat_uses_stream_runnable_branch():
+    import json
+
+    from app.application.chains.stream_runnables import build_intent_stream_branch
+
+    classifier, web, rag, ingest, hybrid, store, _ = _pipes(Intent.PERSONAL_MEMORY)
+    stream_branch = build_intent_stream_branch(web, rag, ingest, hybrid)
+    classified = classify_only(classifier).invoke(
+        {"message": "Find my old Python notes", "session_id": "s1"}
+    )
+    events = list(stream_branch.stream(classified))
+    assert any(e.get("type") == "token" for e in events)
+    assert any(e.get("type") == "result" for e in events)
+
+    orch = Orchestrator(classifier, web, rag, ingest, hybrid, store)
+    chunks = list(
+        orch.stream_chat(
+            ChatRequestDTO(message="Find my old Python notes", save_to_memory=False)
+        )
+    )
+    assert any("langchain_lcel_stream_runnable_branch" in c for c in chunks)
+    types = []
+    for c in chunks:
+        if c.startswith("data: "):
+            types.append(json.loads(c[len("data: ") :]).get("type"))
+    assert "meta" in types
+    assert "token" in types
+    assert "done" in types
+
+
+def test_web_stream_runnable():
+    from app.application.chains.stream_runnables import WebStreamRunnable
+
+    _, web, _, _, _, _, _ = _pipes(Intent.WEB_SEARCH)
+    runnable = WebStreamRunnable(web)
+    events = list(runnable.stream({"query": "India score today", "intent": "web_search"}))
+    assert any(e.get("type") == "sources" for e in events)
+    assert any(e.get("type") == "token" for e in events)
+    assert any(e.get("type") == "result" for e in events)
